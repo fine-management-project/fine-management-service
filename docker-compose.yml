@@ -1,0 +1,25 @@
+name: fine-management-service
+
+services:
+
+  app: 
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    container_name: fine-management-service-app
+    restart: always
+    environment:
+      - PORT=${APP_PORT}
+    ports:
+      - '${APP_PORT}:${APP_PORT}'
+    volumes:
+      - ./:/app
+    networks:
+      - fine-management-app-network
+
+
+
+networks:
+  fine-management-app-network:
+    external: true
+    name: fine-management-app-network
