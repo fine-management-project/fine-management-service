@@ -4,8 +4,6 @@ import { DefaultUserRoleOptions } from '../user-roles/user-roles.enum';
 
 @Injectable()
 export class CorrectUserGuard implements CanActivate {
-  constructor() {}
-
   canActivate(context: ExecutionContext): boolean {
     const request: Request = context.switchToHttp().getRequest();
 
