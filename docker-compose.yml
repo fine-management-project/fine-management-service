@@ -1,6 +1,21 @@
 name: fine-management-service
 
 services:
+  db:
+    image: postgres
+    environment:
+      - POSTGRES_DB=${DATABASE_NAME}
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+    restart: always
+    command: -p ${DATABASE_PORT}
+    container_name: fines-database
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    ports:
+      - '${DATABASE_PORT}:${DATABASE_PORT}'
+    networks:
+      - fine-management-app-network
 
   app: 
     build:
@@ -16,6 +31,8 @@ services:
       - AUTH0_AUDIENCE=${AUTH0_AUDIENCE}
     ports:
       - '${APP_PORT}:${APP_PORT}'
+    depends_on:
+      - db
     volumes:
       - ./:/app
     networks:
