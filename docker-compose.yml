@@ -10,6 +10,10 @@ services:
     restart: always
     environment:
       - PORT=${APP_PORT}
+      - AUTH0_M2M_CLIENT_ID=${AUTH0_M2M_CLIENT_ID}
+      - AUTH0_M2M_CLIENT_SECRET=${AUTH0_M2M_CLIENT_SECRET}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_AUDIENCE}
     ports:
       - '${APP_PORT}:${APP_PORT}'
     volumes:
