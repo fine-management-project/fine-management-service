@@ -1,0 +1,7 @@
+export enum FineTypeEnum {
+  TRAFFIC = 'TRAFFIC',
+  ENVIRONMENTAL = 'ENVIRONMENTAL',
+  CORPORATE = 'CORPORATE',
+  CONTEMPT = 'CONTEMPT',
+  TAX = 'TAX',
+}

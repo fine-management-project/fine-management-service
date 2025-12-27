@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "FineStatus" ADD VALUE 'READY_FOR_SIGNING';

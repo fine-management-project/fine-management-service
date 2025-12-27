@@ -20,9 +20,9 @@ model Fine {
   reason String
   amount Float
   type FineType
+  status FineStatus @default(NEW)
   fineDocUrl String?
   fineDocSignedUrl String?
-  status FineStatus @default(NEW)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -37,6 +37,9 @@ enum FineType {
 
 enum FineStatus {
   NEW
+  PROCESSING_DOCUMENT
+  READY_FOR_SIGNING
+  PROCESSING_SIGNING
   READY_FOR_PAYMENT
   PROCESSING
   PAID
