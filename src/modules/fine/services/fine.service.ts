@@ -7,10 +7,7 @@ import {
   IGetFinesFilters,
 } from '../interfaces/fine.repository.interface';
 import { FineId } from '../domain/value-objects/fine-id.vo';
-import {
-  CannotFindFineByIdException,
-  ForbiddenToProcessFineException,
-} from '../exceptions/fine.service.exceptions';
+import { ForbiddenToProcessFineException } from '../exceptions/fine.service.exceptions';
 import { UserAccessService } from 'src/common/services/user-access.service';
 import { UserId } from '../domain/value-objects/user-id.vo';
 import { Role } from 'src/common/types/role';
@@ -20,11 +17,14 @@ import { SortingOptions } from 'src/common/value-objects/sorting-options.vo';
 import { Param } from 'src/common/value-objects/param.vo';
 import { FineStatus } from '../domain/value-objects/fine-status.vo';
 import { ICountedData } from 'src/common/interfaces/counted-data.interface';
+import { CannotFindFineByIdException } from '../exceptions/common.exceptions';
+import { ICommonFineRepository } from '../interfaces/common-fine.repository.interface';
 
 @Injectable()
 export class FineService {
   constructor(
-    @Inject(FineRepository) private readonly fineRepository: IFineRepository,
+    @Inject(FineRepository)
+    private readonly fineRepository: IFineRepository & ICommonFineRepository,
     @Inject() private readonly userAccessService: UserAccessService,
   ) {}
 

@@ -21,7 +21,6 @@ export type FinesSortingOptions = SortingOptions<
 >;
 
 export interface IFineRepository {
-  getFineById(fineId: FineId): Promise<FineEntity | null>;
   getFines(
     filters: IGetFinesFilters,
     pagination?: PaginationOptions,

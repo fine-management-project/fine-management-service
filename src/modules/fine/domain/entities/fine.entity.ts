@@ -198,27 +198,33 @@ export class Fine {
     if (!this.canCommonFieldsBeUpdated)
       throw new CannotUpdateCommonFineFieldsException();
 
-    this._type = newType;
-    this.resetStatusRelatedFields();
-    this._updatedAt = new Date();
+    if (this._type !== newType) {
+      this._type = newType;
+      this.resetStatusRelatedFields();
+      this._updatedAt = new Date();
+    }
   }
 
   public updateAmount(newAmount: Amount) {
     if (!this.canCommonFieldsBeUpdated)
       throw new CannotUpdateCommonFineFieldsException();
 
-    this._amount = newAmount;
-    this.resetStatusRelatedFields();
-    this._updatedAt = new Date();
+    if (!this._amount.isEqual(newAmount)) {
+      this._amount = newAmount;
+      this.resetStatusRelatedFields();
+      this._updatedAt = new Date();
+    }
   }
 
   public updateCurrency(newCurrency: Currency) {
     if (!this.canCommonFieldsBeUpdated)
       throw new CannotUpdateCommonFineFieldsException();
 
-    this._currency = newCurrency;
-    this.resetStatusRelatedFields();
-    this._updatedAt = new Date();
+    if (this._currency !== newCurrency) {
+      this._currency = newCurrency;
+      this.resetStatusRelatedFields();
+      this._updatedAt = new Date();
+    }
   }
 
   public updateFineDocUrl(newFineDocUrl: URL) {
@@ -226,12 +232,14 @@ export class Fine {
       throw new CannotUpdatePaidFineException();
     }
 
-    this._fineDocUrl = newFineDocUrl;
-    this._fineDocSignedUrl = null;
+    if (this._fineDocUrl?.href !== newFineDocUrl.href) {
+      this._fineDocUrl = newFineDocUrl;
+      this._fineDocSignedUrl = null;
 
-    const newStatus = new FineStatus(FineStatusEnum.READY_FOR_SIGNING);
-    this.updateStatus(newStatus);
-    this._updatedAt = new Date();
+      const newStatus = new FineStatus(FineStatusEnum.READY_FOR_SIGNING);
+      this.updateStatus(newStatus);
+      this._updatedAt = new Date();
+    }
   }
 
   public updateFineDocSignedUrl(newFineDocSignedUrl: URL) {
@@ -239,11 +247,13 @@ export class Fine {
       throw new CannotUpdatePaidFineException();
     }
 
-    this._fineDocSignedUrl = newFineDocSignedUrl;
+    if (this._fineDocSignedUrl?.href !== newFineDocSignedUrl.href) {
+      this._fineDocSignedUrl = newFineDocSignedUrl;
 
-    const newStatus = new FineStatus(FineStatusEnum.READY_FOR_PAYMENT);
-    this.updateStatus(newStatus);
-    this._updatedAt = new Date();
+      const newStatus = new FineStatus(FineStatusEnum.READY_FOR_PAYMENT);
+      this.updateStatus(newStatus);
+      this._updatedAt = new Date();
+    }
   }
 
   public toString() {

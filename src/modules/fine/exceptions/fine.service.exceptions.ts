@@ -9,9 +9,3 @@ export class ForbiddenToProcessFineException extends DomainException {
     );
   }
 }
-
-export class CannotFindFineByIdException extends DomainException {
-  constructor() {
-    super('Cannot find the request fine!', HttpStatus.BAD_REQUEST);
-  }
-}

@@ -56,6 +56,7 @@ export class FineStatus {
     if (this.isProcessingDocument && newValue.isNew) return true;
     if (this.isProcessingSigning && newValue.isReadyForSigning) return true;
     if (this.isClosed) return true;
+    if (this.isNew && newValue.isClosed) return true;
     if (newValue.isNew) return true;
 
     const comparison =

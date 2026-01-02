@@ -7,13 +7,25 @@ import { FineStatus } from '../domain/value-objects/fine-status.vo';
 import { Amount } from '../domain/value-objects/amount.vo';
 import { Fine as FineEntity } from '../domain/entities/fine.entity';
 import { Reason } from '../domain/value-objects/reason.vo';
-import { CannotCreateFineException } from '../exceptions/admin-fine.service.exceptions';
+import {
+  CannotCreateFineException,
+  CannotSetStatusDirectlyException,
+  CannotUpdateFineException,
+} from '../exceptions/admin-fine.service.exceptions';
+import { UpdateFineCommonFieldsRequest } from '../dtos/requests/fines/update-fine-common-fields.request';
+import { FineId } from '../domain/value-objects/fine-id.vo';
+import { ICommonFineRepository } from '../interfaces/common-fine.repository.interface';
+import { CannotFindFineByIdException } from '../exceptions/common.exceptions';
+import { CannotUpdateCommonFineFieldsException } from '../domain/exceptions/fine.exceptions';
+import { UpdateFineStatusRequest } from '../dtos/requests/fines/update-fine-status.request';
+import { FineStatusEnum } from '../domain/enums/fine-status.enum';
 
 @Injectable()
 export class AdminFineService {
   constructor(
     @Inject(FineRepository)
-    private readonly fineRepository: IAdminFineRepository,
+    private readonly fineRepository: IAdminFineRepository &
+      ICommonFineRepository,
   ) {}
 
   async createFine(
@@ -40,5 +52,69 @@ export class AdminFineService {
     if (!createdFine) throw new CannotCreateFineException();
 
     return createdFine;
+  }
+
+  async updateFineCommonFields(
+    fineId: string,
+    updateFineCommonFieldsRequest: UpdateFineCommonFieldsRequest,
+  ): Promise<FineEntity> {
+    const convertedFineId = new FineId(fineId);
+
+    const foundFine = await this.fineRepository.getFineById(convertedFineId);
+
+    if (!foundFine) throw new CannotFindFineByIdException();
+
+    const newReason = new Reason(updateFineCommonFieldsRequest.reason);
+    foundFine.updateReason(newReason);
+
+    const newAmount = new Amount(updateFineCommonFieldsRequest.amount);
+    foundFine.updateAmount(newAmount);
+
+    foundFine.updateCurrency(updateFineCommonFieldsRequest.currency);
+    foundFine.updateType(updateFineCommonFieldsRequest.type);
+
+    const updatedFine = await this.fineRepository.updateFine(foundFine);
+
+    if (!updatedFine) throw new CannotUpdateCommonFineFieldsException();
+
+    return updatedFine;
+  }
+
+  async updateFineStatus(
+    fineId: string,
+    updateFineStatusRequest: UpdateFineStatusRequest,
+  ): Promise<FineEntity> {
+    const convertedFineId = new FineId(fineId);
+
+    if (
+      !(
+        updateFineStatusRequest.status === FineStatusEnum.NEW ||
+        updateFineStatusRequest.status === FineStatusEnum.CLOSED
+      )
+    ) {
+      throw new CannotSetStatusDirectlyException(
+        updateFineStatusRequest.status,
+      );
+    }
+
+    const fineStatus = new FineStatus(updateFineStatusRequest.status);
+
+    const foundFine = await this.fineRepository.getFineById(convertedFineId);
+
+    if (!foundFine) throw new CannotFindFineByIdException();
+
+    foundFine.updateStatus(fineStatus);
+
+    const updatedFine = await this.fineRepository.updateFine(foundFine);
+
+    if (!updatedFine) throw new CannotUpdateFineException();
+
+    return updatedFine;
+  }
+
+  async deleteFine(fineId: string) {
+    const convertedFineId = new FineId(fineId);
+
+    await this.fineRepository.deleteFine(convertedFineId);
   }
 }

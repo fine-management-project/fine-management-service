@@ -22,11 +22,12 @@ import { FineTypeEnum } from '../domain/enums/fine-type.enum';
 import { OptionId } from 'src/common/value-objects/option-id.vo';
 import { generatedCurrencyToCurrencyMap } from '../mappers/domain/mapCurrency';
 import { SortingDirection } from 'src/common/value-objects/sorting-options.vo';
+import { ICommonFineRepository } from '../interfaces/common-fine.repository.interface';
 
 @Injectable()
 export class FineRepository
   extends BaseRepository<FineEntity>
-  implements IAdminFineRepository, IFineRepository
+  implements IAdminFineRepository, IFineRepository, ICommonFineRepository
 {
   constructor(private readonly prismaService: PrismaService) {
     super();
