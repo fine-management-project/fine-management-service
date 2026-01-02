@@ -26,9 +26,18 @@ export const FineStatus = {
   READY_FOR_SIGNING: 'READY_FOR_SIGNING',
   PROCESSING_SIGNING: 'PROCESSING_SIGNING',
   READY_FOR_PAYMENT: 'READY_FOR_PAYMENT',
-  PROCESSING: 'PROCESSING',
+  PROCESSING_PAYMENT: 'PROCESSING_PAYMENT',
   PAID: 'PAID',
   CLOSED: 'CLOSED'
 } as const
 
 export type FineStatus = (typeof FineStatus)[keyof typeof FineStatus]
+
+
+export const Currency = {
+  USD: 'USD',
+  UAH: 'UAH',
+  EUR: 'EUR'
+} as const
+
+export type Currency = (typeof Currency)[keyof typeof Currency]

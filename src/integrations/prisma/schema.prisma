@@ -19,6 +19,7 @@ model Fine {
   issuerId String
   reason String
   amount Float
+  currency Currency
   type FineType
   status FineStatus @default(NEW)
   fineDocUrl String?
@@ -41,7 +42,13 @@ enum FineStatus {
   READY_FOR_SIGNING
   PROCESSING_SIGNING
   READY_FOR_PAYMENT
-  PROCESSING
+  PROCESSING_PAYMENT
   PAID
   CLOSED
+}
+
+enum Currency {
+  USD
+  UAH
+  EUR
 }

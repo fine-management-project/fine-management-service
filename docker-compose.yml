@@ -29,6 +29,7 @@ services:
       - AUTH0_M2M_CLIENT_SECRET=${AUTH0_M2M_CLIENT_SECRET}
       - AUTH0_DOMAIN=${AUTH0_DOMAIN}
       - AUTH0_AUDIENCE=${AUTH0_AUDIENCE}
+      - DATABASE_URL=${DATABASE_URL}
     ports:
       - '${APP_PORT}:${APP_PORT}'
     depends_on:
