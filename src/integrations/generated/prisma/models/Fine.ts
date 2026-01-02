@@ -40,10 +40,11 @@ export type FineMinAggregateOutputType = {
   issuerId: string | null
   reason: string | null
   amount: number | null
+  currency: $Enums.Currency | null
   type: $Enums.FineType | null
+  status: $Enums.FineStatus | null
   fineDocUrl: string | null
   fineDocSignedUrl: string | null
-  status: $Enums.FineStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,10 +55,11 @@ export type FineMaxAggregateOutputType = {
   issuerId: string | null
   reason: string | null
   amount: number | null
+  currency: $Enums.Currency | null
   type: $Enums.FineType | null
+  status: $Enums.FineStatus | null
   fineDocUrl: string | null
   fineDocSignedUrl: string | null
-  status: $Enums.FineStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,10 +70,11 @@ export type FineCountAggregateOutputType = {
   issuerId: number
   reason: number
   amount: number
+  currency: number
   type: number
+  status: number
   fineDocUrl: number
   fineDocSignedUrl: number
-  status: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,10 +95,11 @@ export type FineMinAggregateInputType = {
   issuerId?: true
   reason?: true
   amount?: true
+  currency?: true
   type?: true
+  status?: true
   fineDocUrl?: true
   fineDocSignedUrl?: true
-  status?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,10 +110,11 @@ export type FineMaxAggregateInputType = {
   issuerId?: true
   reason?: true
   amount?: true
+  currency?: true
   type?: true
+  status?: true
   fineDocUrl?: true
   fineDocSignedUrl?: true
-  status?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -120,10 +125,11 @@ export type FineCountAggregateInputType = {
   issuerId?: true
   reason?: true
   amount?: true
+  currency?: true
   type?: true
+  status?: true
   fineDocUrl?: true
   fineDocSignedUrl?: true
-  status?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -221,10 +227,11 @@ export type FineGroupByOutputType = {
   issuerId: string
   reason: string
   amount: number
+  currency: $Enums.Currency
   type: $Enums.FineType
+  status: $Enums.FineStatus
   fineDocUrl: string | null
   fineDocSignedUrl: string | null
-  status: $Enums.FineStatus
   createdAt: Date
   updatedAt: Date
   _count: FineCountAggregateOutputType | null
@@ -258,10 +265,11 @@ export type FineWhereInput = {
   issuerId?: Prisma.StringFilter<"Fine"> | string
   reason?: Prisma.StringFilter<"Fine"> | string
   amount?: Prisma.FloatFilter<"Fine"> | number
+  currency?: Prisma.EnumCurrencyFilter<"Fine"> | $Enums.Currency
   type?: Prisma.EnumFineTypeFilter<"Fine"> | $Enums.FineType
+  status?: Prisma.EnumFineStatusFilter<"Fine"> | $Enums.FineStatus
   fineDocUrl?: Prisma.StringNullableFilter<"Fine"> | string | null
   fineDocSignedUrl?: Prisma.StringNullableFilter<"Fine"> | string | null
-  status?: Prisma.EnumFineStatusFilter<"Fine"> | $Enums.FineStatus
   createdAt?: Prisma.DateTimeFilter<"Fine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Fine"> | Date | string
 }
@@ -272,10 +280,11 @@ export type FineOrderByWithRelationInput = {
   issuerId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   fineDocUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   fineDocSignedUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -289,10 +298,11 @@ export type FineWhereUniqueInput = Prisma.AtLeast<{
   issuerId?: Prisma.StringFilter<"Fine"> | string
   reason?: Prisma.StringFilter<"Fine"> | string
   amount?: Prisma.FloatFilter<"Fine"> | number
+  currency?: Prisma.EnumCurrencyFilter<"Fine"> | $Enums.Currency
   type?: Prisma.EnumFineTypeFilter<"Fine"> | $Enums.FineType
+  status?: Prisma.EnumFineStatusFilter<"Fine"> | $Enums.FineStatus
   fineDocUrl?: Prisma.StringNullableFilter<"Fine"> | string | null
   fineDocSignedUrl?: Prisma.StringNullableFilter<"Fine"> | string | null
-  status?: Prisma.EnumFineStatusFilter<"Fine"> | $Enums.FineStatus
   createdAt?: Prisma.DateTimeFilter<"Fine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Fine"> | Date | string
 }, "id">
@@ -303,10 +313,11 @@ export type FineOrderByWithAggregationInput = {
   issuerId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   fineDocUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   fineDocSignedUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FineCountOrderByAggregateInput
@@ -325,10 +336,11 @@ export type FineScalarWhereWithAggregatesInput = {
   issuerId?: Prisma.StringWithAggregatesFilter<"Fine"> | string
   reason?: Prisma.StringWithAggregatesFilter<"Fine"> | string
   amount?: Prisma.FloatWithAggregatesFilter<"Fine"> | number
+  currency?: Prisma.EnumCurrencyWithAggregatesFilter<"Fine"> | $Enums.Currency
   type?: Prisma.EnumFineTypeWithAggregatesFilter<"Fine"> | $Enums.FineType
+  status?: Prisma.EnumFineStatusWithAggregatesFilter<"Fine"> | $Enums.FineStatus
   fineDocUrl?: Prisma.StringNullableWithAggregatesFilter<"Fine"> | string | null
   fineDocSignedUrl?: Prisma.StringNullableWithAggregatesFilter<"Fine"> | string | null
-  status?: Prisma.EnumFineStatusWithAggregatesFilter<"Fine"> | $Enums.FineStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Fine"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Fine"> | Date | string
 }
@@ -339,10 +351,11 @@ export type FineCreateInput = {
   issuerId: string
   reason: string
   amount: number
+  currency: $Enums.Currency
   type: $Enums.FineType
+  status?: $Enums.FineStatus
   fineDocUrl?: string | null
   fineDocSignedUrl?: string | null
-  status?: $Enums.FineStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -353,10 +366,11 @@ export type FineUncheckedCreateInput = {
   issuerId: string
   reason: string
   amount: number
+  currency: $Enums.Currency
   type: $Enums.FineType
+  status?: $Enums.FineStatus
   fineDocUrl?: string | null
   fineDocSignedUrl?: string | null
-  status?: $Enums.FineStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -367,10 +381,11 @@ export type FineUpdateInput = {
   issuerId?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   type?: Prisma.EnumFineTypeFieldUpdateOperationsInput | $Enums.FineType
+  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   fineDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fineDocSignedUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -381,10 +396,11 @@ export type FineUncheckedUpdateInput = {
   issuerId?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   type?: Prisma.EnumFineTypeFieldUpdateOperationsInput | $Enums.FineType
+  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   fineDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fineDocSignedUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -395,10 +411,11 @@ export type FineCreateManyInput = {
   issuerId: string
   reason: string
   amount: number
+  currency: $Enums.Currency
   type: $Enums.FineType
+  status?: $Enums.FineStatus
   fineDocUrl?: string | null
   fineDocSignedUrl?: string | null
-  status?: $Enums.FineStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -409,10 +426,11 @@ export type FineUpdateManyMutationInput = {
   issuerId?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   type?: Prisma.EnumFineTypeFieldUpdateOperationsInput | $Enums.FineType
+  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   fineDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fineDocSignedUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -423,10 +441,11 @@ export type FineUncheckedUpdateManyInput = {
   issuerId?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   type?: Prisma.EnumFineTypeFieldUpdateOperationsInput | $Enums.FineType
+  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   fineDocUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fineDocSignedUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumFineStatusFieldUpdateOperationsInput | $Enums.FineStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -437,10 +456,11 @@ export type FineCountOrderByAggregateInput = {
   issuerId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   fineDocUrl?: Prisma.SortOrder
   fineDocSignedUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -455,10 +475,11 @@ export type FineMaxOrderByAggregateInput = {
   issuerId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   fineDocUrl?: Prisma.SortOrder
   fineDocSignedUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -469,10 +490,11 @@ export type FineMinOrderByAggregateInput = {
   issuerId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   fineDocUrl?: Prisma.SortOrder
   fineDocSignedUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -493,16 +515,20 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type EnumCurrencyFieldUpdateOperationsInput = {
+  set?: $Enums.Currency
+}
+
 export type EnumFineTypeFieldUpdateOperationsInput = {
   set?: $Enums.FineType
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type EnumFineStatusFieldUpdateOperationsInput = {
   set?: $Enums.FineStatus
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -517,10 +543,11 @@ export type FineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   issuerId?: boolean
   reason?: boolean
   amount?: boolean
+  currency?: boolean
   type?: boolean
+  status?: boolean
   fineDocUrl?: boolean
   fineDocSignedUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["fine"]>
@@ -531,10 +558,11 @@ export type FineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   issuerId?: boolean
   reason?: boolean
   amount?: boolean
+  currency?: boolean
   type?: boolean
+  status?: boolean
   fineDocUrl?: boolean
   fineDocSignedUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["fine"]>
@@ -545,10 +573,11 @@ export type FineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   issuerId?: boolean
   reason?: boolean
   amount?: boolean
+  currency?: boolean
   type?: boolean
+  status?: boolean
   fineDocUrl?: boolean
   fineDocSignedUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["fine"]>
@@ -559,15 +588,16 @@ export type FineSelectScalar = {
   issuerId?: boolean
   reason?: boolean
   amount?: boolean
+  currency?: boolean
   type?: boolean
+  status?: boolean
   fineDocUrl?: boolean
   fineDocSignedUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "issuerId" | "reason" | "amount" | "type" | "fineDocUrl" | "fineDocSignedUrl" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["fine"]>
+export type FineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "issuerId" | "reason" | "amount" | "currency" | "type" | "status" | "fineDocUrl" | "fineDocSignedUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["fine"]>
 
 export type $FinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Fine"
@@ -578,10 +608,11 @@ export type $FinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     issuerId: string
     reason: string
     amount: number
+    currency: $Enums.Currency
     type: $Enums.FineType
+    status: $Enums.FineStatus
     fineDocUrl: string | null
     fineDocSignedUrl: string | null
-    status: $Enums.FineStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["fine"]>
@@ -1012,10 +1043,11 @@ export interface FineFieldRefs {
   readonly issuerId: Prisma.FieldRef<"Fine", 'String'>
   readonly reason: Prisma.FieldRef<"Fine", 'String'>
   readonly amount: Prisma.FieldRef<"Fine", 'Float'>
+  readonly currency: Prisma.FieldRef<"Fine", 'Currency'>
   readonly type: Prisma.FieldRef<"Fine", 'FineType'>
+  readonly status: Prisma.FieldRef<"Fine", 'FineStatus'>
   readonly fineDocUrl: Prisma.FieldRef<"Fine", 'String'>
   readonly fineDocSignedUrl: Prisma.FieldRef<"Fine", 'String'>
-  readonly status: Prisma.FieldRef<"Fine", 'FineStatus'>
   readonly createdAt: Prisma.FieldRef<"Fine", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Fine", 'DateTime'>
 }

@@ -6,3 +6,9 @@ export class CannotUpdatePaidFineException extends DomainException {
     super(`Paid fines cannot be updated!`, HttpStatus.BAD_REQUEST);
   }
 }
+
+export class CannotUpdateCommonFineFieldsException extends DomainException {
+  constructor() {
+    super(`Cannot update common fine fields!`, HttpStatus.BAD_REQUEST);
+  }
+}

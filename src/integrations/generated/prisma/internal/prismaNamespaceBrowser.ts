@@ -76,10 +76,11 @@ export const FineScalarFieldEnum = {
   issuerId: 'issuerId',
   reason: 'reason',
   amount: 'amount',
+  currency: 'currency',
   type: 'type',
+  status: 'status',
   fineDocUrl: 'fineDocUrl',
   fineDocSignedUrl: 'fineDocSignedUrl',
-  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

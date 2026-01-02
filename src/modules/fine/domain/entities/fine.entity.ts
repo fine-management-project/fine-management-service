@@ -5,7 +5,11 @@ import { Reason } from '../value-objects/reason.vo';
 import { FineTypeEnum } from '../enums/fine-type.enum';
 import { FineStatus } from '../value-objects/fine-status.vo';
 import { FineStatusEnum } from '../enums/fine-status.enum';
-import { CannotUpdatePaidFineException } from '../exceptions/fine.exceptions';
+import {
+  CannotUpdateCommonFineFieldsException,
+  CannotUpdatePaidFineException,
+} from '../exceptions/fine.exceptions';
+import { Currency } from '../enums/currency.enum';
 
 export class Fine {
   constructor(
@@ -16,6 +20,7 @@ export class Fine {
     private _amount: Amount,
     private _type: FineTypeEnum,
     private _status: FineStatus,
+    private _currency: Currency,
     private _fineDocUrl: URL | null = null,
     private _fineDocSignedUrl: URL | null = null,
     private readonly _createdAt: Date = new Date(),
@@ -51,6 +56,10 @@ export class Fine {
     return this._status;
   }
 
+  get currency() {
+    return this._currency;
+  }
+
   get fineDocUrl() {
     return this._fineDocUrl;
   }
@@ -75,6 +84,7 @@ export class Fine {
     amount: Amount,
     type: FineTypeEnum,
     status: FineStatus,
+    currency: Currency,
     fineDocUrl?: URL,
     fineDocSignedUrl?: URL,
   ) {
@@ -88,6 +98,7 @@ export class Fine {
       amount,
       type,
       status,
+      currency,
       fineDocUrl,
       fineDocSignedUrl,
       date,
@@ -103,6 +114,7 @@ export class Fine {
     amount: number;
     type: FineTypeEnum;
     status: FineStatusEnum;
+    currency: Currency;
     fineDocUrl?: string | null;
     fineDocSignedUrl?: string | null;
     createdAt?: Date;
@@ -116,6 +128,7 @@ export class Fine {
       amount,
       type,
       status,
+      currency,
       fineDocUrl,
       fineDocSignedUrl,
       createdAt,
@@ -130,8 +143,9 @@ export class Fine {
       new Amount(amount),
       type,
       new FineStatus(status),
-      new URL(fineDocUrl),
-      new URL(fineDocSignedUrl),
+      currency,
+      !!fineDocUrl ? new URL(fineDocUrl) : null,
+      !!fineDocSignedUrl ? new URL(fineDocSignedUrl) : null,
       createdAt,
       updatedAt,
     );
@@ -140,7 +154,7 @@ export class Fine {
   private resetStatusRelatedFields() {
     const newStatus = new FineStatus(FineStatusEnum.NEW);
 
-    if (!this.canBeUpdated || !this.status.canBeUpdated(newStatus, true))
+    if (!this.canBeUpdated || !this.status.canBeUpdated(newStatus))
       throw new CannotUpdatePaidFineException();
 
     this._status = newStatus;
@@ -154,17 +168,26 @@ export class Fine {
     return !this.status.isPaid;
   }
 
+  get canCommonFieldsBeUpdated() {
+    return (
+      this.canBeUpdated &&
+      !this.status.isPaid &&
+      !this.status.isProcessingPayment &&
+      !this.status.isProcessingDocument &&
+      !this.status.isProcessingSigning
+    );
+  }
+
   public updateReason(newReason: Reason) {
-    if (!this.canBeUpdated) {
-      throw new CannotUpdatePaidFineException();
-    }
+    if (!this.canCommonFieldsBeUpdated)
+      throw new CannotUpdateCommonFineFieldsException();
 
     this._reason = newReason;
     this.resetStatusRelatedFields();
   }
 
-  public updateStatus(newStatus: FineStatus, override = false) {
-    if (!this.canBeUpdated || !this.status.canBeUpdated(newStatus, override))
+  public updateStatus(newStatus: FineStatus) {
+    if (!this.canBeUpdated || !this.status.canBeUpdated(newStatus))
       throw new CannotUpdatePaidFineException();
 
     this._status = newStatus;
@@ -172,13 +195,36 @@ export class Fine {
   }
 
   public updateType(newType: FineTypeEnum) {
-    if (!this.canBeUpdated) {
-      throw new CannotUpdatePaidFineException();
-    }
+    if (!this.canCommonFieldsBeUpdated)
+      throw new CannotUpdateCommonFineFieldsException();
 
-    this._type = newType;
-    this.resetStatusRelatedFields();
-    this._updatedAt = new Date();
+    if (this._type !== newType) {
+      this._type = newType;
+      this.resetStatusRelatedFields();
+      this._updatedAt = new Date();
+    }
+  }
+
+  public updateAmount(newAmount: Amount) {
+    if (!this.canCommonFieldsBeUpdated)
+      throw new CannotUpdateCommonFineFieldsException();
+
+    if (!this._amount.isEqual(newAmount)) {
+      this._amount = newAmount;
+      this.resetStatusRelatedFields();
+      this._updatedAt = new Date();
+    }
+  }
+
+  public updateCurrency(newCurrency: Currency) {
+    if (!this.canCommonFieldsBeUpdated)
+      throw new CannotUpdateCommonFineFieldsException();
+
+    if (this._currency !== newCurrency) {
+      this._currency = newCurrency;
+      this.resetStatusRelatedFields();
+      this._updatedAt = new Date();
+    }
   }
 
   public updateFineDocUrl(newFineDocUrl: URL) {
@@ -186,12 +232,14 @@ export class Fine {
       throw new CannotUpdatePaidFineException();
     }
 
-    this._fineDocUrl = newFineDocUrl;
-    this._fineDocSignedUrl = null;
+    if (this._fineDocUrl?.href !== newFineDocUrl.href) {
+      this._fineDocUrl = newFineDocUrl;
+      this._fineDocSignedUrl = null;
 
-    const newStatus = new FineStatus(FineStatusEnum.READY_FOR_SIGNING);
-    this.updateStatus(newStatus, true);
-    this._updatedAt = new Date();
+      const newStatus = new FineStatus(FineStatusEnum.READY_FOR_SIGNING);
+      this.updateStatus(newStatus);
+      this._updatedAt = new Date();
+    }
   }
 
   public updateFineDocSignedUrl(newFineDocSignedUrl: URL) {
@@ -199,11 +247,13 @@ export class Fine {
       throw new CannotUpdatePaidFineException();
     }
 
-    this._fineDocSignedUrl = newFineDocSignedUrl;
+    if (this._fineDocSignedUrl?.href !== newFineDocSignedUrl.href) {
+      this._fineDocSignedUrl = newFineDocSignedUrl;
 
-    const newStatus = new FineStatus(FineStatusEnum.READY_FOR_PAYMENT);
-    this.updateStatus(newStatus, true);
-    this._updatedAt = new Date();
+      const newStatus = new FineStatus(FineStatusEnum.READY_FOR_PAYMENT);
+      this.updateStatus(newStatus);
+      this._updatedAt = new Date();
+    }
   }
 
   public toString() {
@@ -211,11 +261,11 @@ export class Fine {
     ${this.userId.toString()}\r\n
     ${this.issuerId.toString()}\r\n
     ${this.reason.toString()}\r\n
-    ${this.amount.toString()}\r\n
+    ${this.amount.toString()} ${this.currency}\r\n
     Type: ${this.type}\r\n
     ${this.status.toString()}\r\n
-    Fine Doc URL: ${this.fineDocUrl.toString()}\r\n
-    Fine Doc Signed URL: ${this.fineDocSignedUrl.toString()}\r\n
+    Fine Doc URL: ${this.fineDocUrl?.toString()}\r\n
+    Fine Doc Signed URL: ${this.fineDocSignedUrl?.toString()}\r\n
     Created At: ${this.createdAt.toISOString()}\r\n
     Updated At: ${this.updatedAt.toISOString()}\r\n`;
   }

@@ -1,0 +1,75 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { CorrectUserGuard } from 'src/common/guards/correct-user.guard';
+import { JWTAuthGuard } from 'src/common/guards/jwt.guard';
+import { FineService } from '../services/fine.service';
+import { AuthUser } from 'src/common/types/express';
+import { Request } from 'express';
+import { FineResponseMapper } from '../mappers/responses/fine.response.mapper';
+import { GetFinesByUserIdRequest } from '../dtos/requests/fines/get-fines-by-user-id.request';
+import { BasePaginatedResponse } from '../../../common/responses/base.response';
+import { BasicFineResponse } from '../dtos/responses/fines/fine.response';
+
+@ApiTags('fines')
+@UseGuards(JWTAuthGuard)
+@Controller('fines')
+export class FineController {
+  constructor(private readonly fineService: FineService) {}
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get fine by id' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Returns fine by id',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Admin access or correct user is required',
+  })
+  async getFineById(@Param('id') id: string, @Req() request: Request) {
+    const user: AuthUser | undefined = request.user;
+
+    const fine = await this.fineService.getFineById(
+      id,
+      user?.['user/id'] ?? '',
+      user?.['user/roles'] ?? [],
+    );
+
+    return FineResponseMapper.toBasicFineResponse(fine);
+  }
+
+  @Post('/user/:id')
+  @UseGuards(CorrectUserGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get fine by id' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Returns fine by id',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Admin access or correct user is required',
+  })
+  async getFinesByUserId(
+    @Param('id') id: string,
+    @Body() body: GetFinesByUserIdRequest,
+  ): Promise<BasePaginatedResponse<BasicFineResponse>> {
+    const { data: fines, total } = await this.fineService.getFinesByUserId(
+      id,
+      body,
+    );
+
+    return { data: fines.map(FineResponseMapper.toBasicFineResponse), total };
+  }
+}
