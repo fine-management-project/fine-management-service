@@ -10,8 +10,10 @@ import {
   CannotUpdatePaidFineException,
 } from '../exceptions/fine.exceptions';
 import { Currency } from '../enums/currency.enum';
+import { BaseDomainEntity } from 'src/common/domain/base.domain.entity';
+import { UpdatedFineEvent } from '../events/updated-fine.event';
 
-export class Fine {
+export class Fine extends BaseDomainEntity {
   constructor(
     private readonly _id: FineId,
     private readonly _userId: UserId,
@@ -25,7 +27,9 @@ export class Fine {
     private _fineDocSignedUrl: URL | null = null,
     private readonly _createdAt: Date = new Date(),
     private _updatedAt: Date = new Date(),
-  ) {}
+  ) {
+    super();
+  }
 
   // Getters
   get id() {
@@ -76,7 +80,39 @@ export class Fine {
     return this._updatedAt;
   }
 
+  get canBeUpdated() {
+    return !this.status.isPaid;
+  }
+
+  get canCommonFieldsBeUpdated() {
+    return (
+      this.canBeUpdated &&
+      !this.status.isPaid &&
+      !this.status.isProcessingPayment &&
+      !this.status.isProcessingDocument &&
+      !this.status.isProcessingSigning &&
+      !this.status.isReadyForPayment
+    );
+  }
+
   // Business logic
+  duplicate() {
+    return new Fine(
+      this._id,
+      this._userId,
+      this._issuerId,
+      this._reason,
+      this._amount,
+      this._type,
+      this._status,
+      this._currency,
+      this._fineDocUrl,
+      this._fineDocSignedUrl,
+      this._createdAt,
+      this._updatedAt,
+    );
+  }
+
   static create(
     userId: UserId,
     issuerId: UserId,
@@ -151,7 +187,7 @@ export class Fine {
     );
   }
 
-  private resetStatusRelatedFields() {
+  private resetStatusRelatedFields(oldFine: Fine) {
     const newStatus = new FineStatus(FineStatusEnum.NEW);
 
     if (!this.canBeUpdated || !this.status.canBeUpdated(newStatus))
@@ -162,19 +198,12 @@ export class Fine {
     this._fineDocSignedUrl = null;
 
     this._updatedAt = new Date();
-  }
 
-  get canBeUpdated() {
-    return !this.status.isPaid;
-  }
-
-  get canCommonFieldsBeUpdated() {
-    return (
-      this.canBeUpdated &&
-      !this.status.isPaid &&
-      !this.status.isProcessingPayment &&
-      !this.status.isProcessingDocument &&
-      !this.status.isProcessingSigning
+    this.addEvent(
+      new UpdatedFineEvent({
+        old: oldFine,
+        new: this.duplicate(),
+      }),
     );
   }
 
@@ -182,8 +211,9 @@ export class Fine {
     if (!this.canCommonFieldsBeUpdated)
       throw new CannotUpdateCommonFineFieldsException();
 
+    const oldFine = { ...this };
     this._reason = newReason;
-    this.resetStatusRelatedFields();
+    this.resetStatusRelatedFields(oldFine);
   }
 
   public updateStatus(newStatus: FineStatus) {
@@ -199,8 +229,9 @@ export class Fine {
       throw new CannotUpdateCommonFineFieldsException();
 
     if (this._type !== newType) {
+      const oldFine = this.duplicate();
       this._type = newType;
-      this.resetStatusRelatedFields();
+      this.resetStatusRelatedFields(oldFine);
       this._updatedAt = new Date();
     }
   }
@@ -210,8 +241,9 @@ export class Fine {
       throw new CannotUpdateCommonFineFieldsException();
 
     if (!this._amount.isEqual(newAmount)) {
+      const oldFine = this.duplicate();
       this._amount = newAmount;
-      this.resetStatusRelatedFields();
+      this.resetStatusRelatedFields(oldFine);
       this._updatedAt = new Date();
     }
   }
@@ -221,8 +253,9 @@ export class Fine {
       throw new CannotUpdateCommonFineFieldsException();
 
     if (this._currency !== newCurrency) {
+      const oldFine = this.duplicate();
       this._currency = newCurrency;
-      this.resetStatusRelatedFields();
+      this.resetStatusRelatedFields(oldFine);
       this._updatedAt = new Date();
     }
   }

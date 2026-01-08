@@ -4,10 +4,11 @@ import { LoggerModule } from './common/logger/logger.module';
 import { FineModule } from './modules/fine/fine.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './common/strategies/jwt.strategy';
-
+import { EventEmitterModule } from '@nestjs/event-emitter';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    EventEmitterModule.forRoot({}),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     LoggerModule,
     FineModule,
