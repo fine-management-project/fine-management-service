@@ -1,0 +1,5 @@
+export enum FineEvent {
+  FINE_CREATED = 'FINE_CREATED',
+  FINE_UPDATED = 'FINE_UPDATED',
+  FINE_DELETED = 'FINE_DELETED',
+}

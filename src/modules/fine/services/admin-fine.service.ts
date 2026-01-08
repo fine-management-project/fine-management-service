@@ -1,3 +1,4 @@
+import { DomainEventEmitterService } from './../../../common/services/domain-event-emitter.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { IAdminFineRepository } from '../interfaces/admin-fine.repository.interface';
 import { FineRepository } from '../repositories/fine.repository';
@@ -9,6 +10,7 @@ import { Fine as FineEntity } from '../domain/entities/fine.entity';
 import { Reason } from '../domain/value-objects/reason.vo';
 import {
   CannotCreateFineException,
+  CannotDeleteFineException,
   CannotSetStatusDirectlyException,
   CannotUpdateFineException,
 } from '../exceptions/admin-fine.service.exceptions';
@@ -19,6 +21,9 @@ import { CannotFindFineByIdException } from '../exceptions/common.exceptions';
 import { CannotUpdateCommonFineFieldsException } from '../domain/exceptions/fine.exceptions';
 import { UpdateFineStatusRequest } from '../dtos/requests/fines/update-fine-status.request';
 import { FineStatusEnum } from '../domain/enums/fine-status.enum';
+import { DeleteFineEvent } from '../domain/events/deleted-fine.event';
+import { CreatedFineEvent } from '../domain/events/created-fine.event';
+import { UpdatedFineEvent } from '../domain/events/updated-fine.event';
 
 @Injectable()
 export class AdminFineService {
@@ -26,6 +31,7 @@ export class AdminFineService {
     @Inject(FineRepository)
     private readonly fineRepository: IAdminFineRepository &
       ICommonFineRepository,
+    private readonly domainEventEmitterService: DomainEventEmitterService,
   ) {}
 
   async createFine(
@@ -50,6 +56,10 @@ export class AdminFineService {
     const createdFine = await this.fineRepository.createFine(fineEntity);
 
     if (!createdFine) throw new CannotCreateFineException();
+
+    this.domainEventEmitterService.emitEvents([
+      new CreatedFineEvent(createdFine),
+    ]);
 
     return createdFine;
   }
@@ -77,6 +87,9 @@ export class AdminFineService {
 
     if (!updatedFine) throw new CannotUpdateCommonFineFieldsException();
 
+    const fineEvents = foundFine.retrieveEvents();
+    this.domainEventEmitterService.emitEvents(fineEvents);
+
     return updatedFine;
   }
 
@@ -103,11 +116,19 @@ export class AdminFineService {
 
     if (!foundFine) throw new CannotFindFineByIdException();
 
+    const oldFine = foundFine.duplicate();
     foundFine.updateStatus(fineStatus);
 
     const updatedFine = await this.fineRepository.updateFine(foundFine);
 
     if (!updatedFine) throw new CannotUpdateFineException();
+
+    this.domainEventEmitterService.emitEvents([
+      new UpdatedFineEvent({
+        old: oldFine,
+        new: updatedFine,
+      }),
+    ]);
 
     return updatedFine;
   }
@@ -115,6 +136,13 @@ export class AdminFineService {
   async deleteFine(fineId: string) {
     const convertedFineId = new FineId(fineId);
 
+    const foundFine = await this.fineRepository.getFineById(convertedFineId);
+
+    if (!foundFine) throw new CannotFindFineByIdException();
+    if (!foundFine.canBeUpdated) throw new CannotDeleteFineException();
+
     await this.fineRepository.deleteFine(convertedFineId);
+
+    this.domainEventEmitterService.emitEvents([new DeleteFineEvent()]);
   }
 }

@@ -62,7 +62,7 @@ export class FineStatus {
     const comparison =
       FineStatusMapping[newValue.value] - FineStatusMapping[this._value];
 
-    return comparison >= 0 && comparison < 1;
+    return comparison >= 0 && comparison < 2;
   }
 
   toString() {

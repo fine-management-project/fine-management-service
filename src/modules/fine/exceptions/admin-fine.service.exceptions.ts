@@ -22,3 +22,12 @@ export class CannotSetStatusDirectlyException extends DomainException {
     );
   }
 }
+
+export class CannotDeleteFineException extends DomainException {
+  constructor() {
+    super(
+      'Cannot delete the fine, it is being processed!',
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
