@@ -1,3 +1,4 @@
+import { BaseResponseMapper } from 'src/common/mappers/base.response.mapper';
 import {
   Body,
   Controller,
@@ -38,7 +39,9 @@ export class AdminFineController {
   async createFine(@Body() body: CreateFineRequest) {
     const fine = await this.adminFineService.createFine(body);
 
-    return FineResponseMapper.toBasicFineResponse(fine);
+    return BaseResponseMapper.toBaseResponse(
+      FineResponseMapper.toBasicFineResponse(fine),
+    );
   }
 
   @Patch('/:id/common-fields')
@@ -58,7 +61,9 @@ export class AdminFineController {
   ) {
     const fine = await this.adminFineService.updateFineCommonFields(id, body);
 
-    return FineResponseMapper.toBasicFineResponse(fine);
+    return BaseResponseMapper.toBaseResponse(
+      FineResponseMapper.toBasicFineResponse(fine),
+    );
   }
 
   @Patch('/:id/status')
@@ -80,7 +85,9 @@ export class AdminFineController {
   ) {
     const fine = await this.adminFineService.updateFineStatus(id, body);
 
-    return FineResponseMapper.toBasicFineResponse(fine);
+    return BaseResponseMapper.toBaseResponse(
+      FineResponseMapper.toBasicFineResponse(fine),
+    );
   }
 
   @Delete('/:id')

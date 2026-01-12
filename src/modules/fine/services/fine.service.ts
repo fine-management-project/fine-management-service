@@ -7,7 +7,6 @@ import {
   IGetFinesFilters,
 } from '../interfaces/fine.repository.interface';
 import { FineId } from '../domain/value-objects/fine-id.vo';
-import { ForbiddenToProcessFineException } from '../exceptions/fine.service.exceptions';
 import { UserAccessService } from 'src/common/services/user-access.service';
 import { UserId } from '../domain/value-objects/user-id.vo';
 import { Role } from 'src/common/types/role';
@@ -25,7 +24,7 @@ export class FineService {
   constructor(
     @Inject(FineRepository)
     private readonly fineRepository: IFineRepository & ICommonFineRepository,
-    @Inject() private readonly userAccessService: UserAccessService,
+    private readonly userAccessService: UserAccessService,
   ) {}
 
   async getFineById(
@@ -39,13 +38,11 @@ export class FineService {
 
     if (!fine) throw new CannotFindFineByIdException();
 
-    const canUserProcessFine = this.userAccessService.canUserProcessFine(
+    this.userAccessService.validateCanUserProcessFine(
       fine,
       new UserId(userId),
       userRoles,
     );
-
-    if (!canUserProcessFine) throw new ForbiddenToProcessFineException();
 
     return fine;
   }

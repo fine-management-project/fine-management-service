@@ -6,9 +6,9 @@ import { IAdminFineRepository } from '../interfaces/admin-fine.repository.interf
 import { ICommonFineRepository } from '../interfaces/common-fine.repository.interface';
 import { FineStatus } from '../domain/value-objects/fine-status.vo';
 import { FineStatusEnum } from '../domain/enums/fine-status.enum';
-import { DocumentProcessorService } from './document/document-processor.service';
+import { DocumentProcessorService } from '../../../integrations/document-processor/document-processor.service';
 import { CannotUpdateFineException } from '../exceptions/admin-fine.service.exceptions';
-import { FinePrefix } from './document/enums/file-prefix.enum';
+import { FinePrefix } from '../../../integrations/document-processor/enums/file-prefix.enum';
 import { FineRepository } from '../repositories/fine.repository';
 import { UpdatedFineEvent } from '../domain/events/updated-fine.event';
 
@@ -37,7 +37,15 @@ export class FineEventProcessorService {
       FinePrefix.raw,
     );
 
-    await this.documentProcessor.saveDocument(updatedFine.id, key, document);
+    const s3Url = await this.documentProcessor.saveDocument(
+      updatedFine.id,
+      key,
+      document,
+    );
+
+    fine.updateFineDocUrl(new URL(s3Url));
+
+    await this.fineRepository.updateFine(fine);
   }
 
   @OnEvent(FineEvent.FINE_UPDATED)
@@ -47,12 +55,10 @@ export class FineEventProcessorService {
 
     if (oldFine.fineDocUrl)
       await this.documentProcessor.deleteDocument(
-        oldFine.id,
         this.documentProcessor.generateFileKey(oldFine, FinePrefix.raw),
       );
     if (oldFine.fineDocSignedUrl)
       await this.documentProcessor.deleteDocument(
-        oldFine.id,
         this.documentProcessor.generateFileKey(oldFine, FinePrefix.signed),
       );
 
@@ -68,6 +74,14 @@ export class FineEventProcessorService {
       FinePrefix.raw,
     );
 
-    await this.documentProcessor.saveDocument(updatedFine.id, key, document);
+    const s3Url = await this.documentProcessor.saveDocument(
+      updatedFine.id,
+      key,
+      document,
+    );
+
+    updatedFine.updateFineDocUrl(new URL(s3Url));
+
+    await this.fineRepository.updateFine(updatedFine);
   }
 }

@@ -1,11 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { ConfigService } from '@nestjs/config';
 import { MimeType } from './enums/mime-type.enum';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { CannotDownloadFileFromS3Exception } from './exceptions/s3.service.exceptions';
 
 @Injectable()
 export class S3Service {
@@ -51,6 +54,30 @@ export class S3Service {
     });
 
     await this.s3Client.send(command);
+  }
+
+  async downloadFile(key: string): Promise<Buffer> {
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+    });
+
+    const response = await this.s3Client.send(command);
+
+    if (!response.Body) throw new CannotDownloadFileFromS3Exception();
+
+    const bufferedBody = await response.Body.transformToByteArray();
+
+    return Buffer.from(bufferedBody);
+  }
+
+  async getPresignedDownloadUrl(key: string): Promise<string> {
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+    });
+
+    return await getSignedUrl(this.s3Client, command, { expiresIn: 90 });
   }
 
   private getS3Url(key: string): string {

@@ -19,12 +19,17 @@ import { FineResponseMapper } from '../mappers/responses/fine.response.mapper';
 import { GetFinesByUserIdRequest } from '../dtos/requests/fines/get-fines-by-user-id.request';
 import { BasePaginatedResponse } from '../../../common/responses/base.response';
 import { BasicFineResponse } from '../dtos/responses/fines/fine.response';
+import { BaseResponseMapper } from 'src/common/mappers/base.response.mapper';
+import { FineSignService } from '../services/fine-sign.service';
 
 @ApiTags('fines')
 @UseGuards(JWTAuthGuard)
 @Controller('fines')
 export class FineController {
-  constructor(private readonly fineService: FineService) {}
+  constructor(
+    private readonly fineService: FineService,
+    private readonly fineSignService: FineSignService,
+  ) {}
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
@@ -46,7 +51,9 @@ export class FineController {
       user?.['user/roles'] ?? [],
     );
 
-    return FineResponseMapper.toBasicFineResponse(fine);
+    return BaseResponseMapper.toBaseResponse(
+      FineResponseMapper.toBasicFineResponse(fine),
+    );
   }
 
   @Post('/user/:id')
@@ -70,6 +77,34 @@ export class FineController {
       body,
     );
 
-    return { data: fines.map(FineResponseMapper.toBasicFineResponse), total };
+    return BaseResponseMapper.toBasePaginatedResponse(
+      fines.map(FineResponseMapper.toBasicFineResponse, total),
+    );
+  }
+
+  @Post('/:id/sign')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Sign fine by id' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description:
+      'Initiates signing process and returns fine with initially changed status',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Only assigned user can sign the fine.',
+  })
+  async signFine(@Param('id') id: string, @Req() request: Request) {
+    const user: AuthUser | undefined = request.user;
+
+    const fine = await this.fineSignService.requestFineSign(
+      id,
+      user?.['user/id'] ?? '',
+      user?.email ?? '',
+    );
+
+    return BaseResponseMapper.toBaseResponse(
+      FineResponseMapper.toBasicFineResponse(fine),
+    );
   }
 }

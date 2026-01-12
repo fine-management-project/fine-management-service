@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
-import { DomainException } from 'src/common/exceptions/domain-exception';
+import { DomainException } from '../domain-exception';
 
-export class ForbiddenToProcessFineException extends DomainException {
+export class ForbiddenToProcessForUserException extends DomainException {
   constructor() {
     super(
       'It is forbidden to process for the current user!',
