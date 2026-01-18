@@ -19,6 +19,7 @@ import { FineStatus } from '../domain/value-objects/fine-status.vo';
 import { ICountedData } from 'src/common/interfaces/counted-data.interface';
 import { CannotFindFineByIdException } from '../exceptions/common.exceptions';
 import { ICommonFineRepository } from '../interfaces/common-fine.repository.interface';
+import { AuthUser } from 'src/common/types/express';
 
 @Injectable()
 export class FineService {
@@ -28,11 +29,7 @@ export class FineService {
     @Inject() private readonly userAccessService: UserAccessService,
   ) {}
 
-  async getFineById(
-    fineId: string,
-    userId: string,
-    userRoles: Role[],
-  ): Promise<FineEntity> {
+  async getFineById(fineId: string, user?: AuthUser): Promise<FineEntity> {
     const convertedFineId = new FineId(fineId);
 
     const fine = await this.fineRepository.getFineById(convertedFineId);
@@ -41,8 +38,7 @@ export class FineService {
 
     const canUserProcessFine = this.userAccessService.canUserProcessFine(
       fine,
-      new UserId(userId),
-      userRoles,
+      user,
     );
 
     if (!canUserProcessFine) throw new ForbiddenToProcessFineException();

@@ -40,11 +40,7 @@ export class FineController {
   async getFineById(@Param('id') id: string, @Req() request: Request) {
     const user: AuthUser | undefined = request.user;
 
-    const fine = await this.fineService.getFineById(
-      id,
-      user?.['user/id'] ?? '',
-      user?.['user/roles'] ?? [],
-    );
+    const fine = await this.fineService.getFineById(id, user);
 
     return FineResponseMapper.toBasicFineResponse(fine);
   }
