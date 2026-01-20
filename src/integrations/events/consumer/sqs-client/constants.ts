@@ -1,0 +1,3 @@
+export const MAX_NUMBER_OF_MESSAGES_TO_PROCESS = 10;
+export const WAIT_TIME_SECONDS = 20;
+export const VISIBILITY_TIMEOUT = 30;

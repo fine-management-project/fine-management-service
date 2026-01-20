@@ -10,7 +10,6 @@ import { FineId } from '../domain/value-objects/fine-id.vo';
 import { ForbiddenToProcessFineException } from '../exceptions/fine.service.exceptions';
 import { UserAccessService } from 'src/common/services/user-access.service';
 import { UserId } from '../domain/value-objects/user-id.vo';
-import { Role } from 'src/common/types/role';
 import { GetFinesByUserIdRequest } from '../dtos/requests/fines/get-fines-by-user-id.request';
 import { PaginationOptions } from 'src/common/value-objects/pagination-options.vo';
 import { SortingOptions } from 'src/common/value-objects/sorting-options.vo';
