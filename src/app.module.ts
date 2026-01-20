@@ -5,6 +5,7 @@ import { FineModule } from './modules/fine/fine.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './common/strategies/jwt.strategy';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { EventPoller } from './integrations/events/consumer/event-poller.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -12,6 +13,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     LoggerModule,
     FineModule,
+    EventPoller,
   ],
   controllers: [],
   providers: [JwtStrategy],

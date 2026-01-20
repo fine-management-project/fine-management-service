@@ -11,6 +11,7 @@ import { DomainEventEmitterService } from 'src/common/services/domain-event-emit
 import { FineEventProcessorService } from './services/fine-event-processor.service';
 import { S3Module } from 'src/integrations/s3/s3.module';
 import { DocumentProcessorService } from './services/document/document-processor.service';
+import { FinePaymentEventProcessorService } from './services/fine-payment-event-processor.service';
 
 @Module({
   imports: [PrismaModule, S3Module],
@@ -22,6 +23,7 @@ import { DocumentProcessorService } from './services/document/document-processor
     DomainEventEmitterService,
     DocumentProcessorService,
     FineEventProcessorService,
+    FinePaymentEventProcessorService,
     S3Module,
   ],
   controllers: [FineController, AdminFineController, CommonController],
