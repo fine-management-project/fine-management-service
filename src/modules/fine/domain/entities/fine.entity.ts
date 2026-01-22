@@ -90,8 +90,7 @@ export class Fine extends BaseDomainEntity {
       !this.status.isPaid &&
       !this.status.isProcessingPayment &&
       !this.status.isProcessingDocument &&
-      !this.status.isProcessingSigning &&
-      !this.status.isReadyForPayment
+      !this.status.isProcessingSigning
     );
   }
 
