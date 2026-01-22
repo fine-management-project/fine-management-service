@@ -1,6 +1,6 @@
 import { InvalidReasonLengthException } from '../exceptions/reason.exceptions';
 
-const MIN_LENGTH = 20;
+export const MIN_REASON_LENGTH = 20;
 
 export class Reason {
   private readonly _value: string;
@@ -18,8 +18,8 @@ export class Reason {
   private validate(value: string) {
     const trimmedValue = value.trim();
 
-    if (trimmedValue.length < MIN_LENGTH) {
-      throw new InvalidReasonLengthException(MIN_LENGTH);
+    if (trimmedValue.length < MIN_REASON_LENGTH) {
+      throw new InvalidReasonLengthException(MIN_REASON_LENGTH);
     }
   }
 
