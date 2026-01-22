@@ -75,13 +75,14 @@ export class AdminFineService {
     if (!foundFine) throw new CannotFindFineByIdException();
 
     const newReason = new Reason(updateFineCommonFieldsRequest.reason);
-    foundFine.updateReason(newReason);
-
     const newAmount = new Amount(updateFineCommonFieldsRequest.amount);
-    foundFine.updateAmount(newAmount);
 
-    foundFine.updateCurrency(updateFineCommonFieldsRequest.currency);
-    foundFine.updateType(updateFineCommonFieldsRequest.type);
+    foundFine.updateCommonFields(
+      newReason,
+      newAmount,
+      updateFineCommonFieldsRequest.type,
+      updateFineCommonFieldsRequest.currency,
+    );
 
     const updatedFine = await this.fineRepository.updateFine(foundFine);
 
@@ -110,13 +111,12 @@ export class AdminFineService {
       );
     }
 
-    const fineStatus = new FineStatus(updateFineStatusRequest.status);
-
     const foundFine = await this.fineRepository.getFineById(convertedFineId);
 
     if (!foundFine) throw new CannotFindFineByIdException();
 
     const oldFine = foundFine.duplicate();
+    const fineStatus = new FineStatus(updateFineStatusRequest.status);
     foundFine.updateStatus(fineStatus);
 
     const updatedFine = await this.fineRepository.updateFine(foundFine);

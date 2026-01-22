@@ -49,6 +49,10 @@ export class FineStatus {
     return this.value === FineStatusEnum.READY_FOR_SIGNING;
   }
 
+  isEqual(newFineStatus: FineStatus) {
+    return this.value === newFineStatus.value;
+  }
+
   canBeUpdated(newValue: FineStatus) {
     if (this.isPaid) return false;
 

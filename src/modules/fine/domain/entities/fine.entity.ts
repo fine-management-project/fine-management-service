@@ -90,8 +90,7 @@ export class Fine extends BaseDomainEntity {
       !this.status.isPaid &&
       !this.status.isProcessingPayment &&
       !this.status.isProcessingDocument &&
-      !this.status.isProcessingSigning &&
-      !this.status.isReadyForPayment
+      !this.status.isProcessingSigning
     );
   }
 
@@ -207,12 +206,22 @@ export class Fine extends BaseDomainEntity {
     );
   }
 
-  public updateReason(newReason: Reason) {
+  public updateCommonFields(
+    newReason: Reason,
+    newAmount: Amount,
+    newType: FineTypeEnum,
+    newCurrency: Currency,
+  ) {
     if (!this.canCommonFieldsBeUpdated)
       throw new CannotUpdateCommonFineFieldsException();
 
-    const oldFine = { ...this };
+    const oldFine = this.duplicate();
+
     this._reason = newReason;
+    this._type = newType;
+    this._amount = newAmount;
+    this._currency = newCurrency;
+
     this.resetStatusRelatedFields(oldFine);
   }
 
@@ -222,42 +231,6 @@ export class Fine extends BaseDomainEntity {
 
     this._status = newStatus;
     this._updatedAt = new Date();
-  }
-
-  public updateType(newType: FineTypeEnum) {
-    if (!this.canCommonFieldsBeUpdated)
-      throw new CannotUpdateCommonFineFieldsException();
-
-    if (this._type !== newType) {
-      const oldFine = this.duplicate();
-      this._type = newType;
-      this.resetStatusRelatedFields(oldFine);
-      this._updatedAt = new Date();
-    }
-  }
-
-  public updateAmount(newAmount: Amount) {
-    if (!this.canCommonFieldsBeUpdated)
-      throw new CannotUpdateCommonFineFieldsException();
-
-    if (!this._amount.isEqual(newAmount)) {
-      const oldFine = this.duplicate();
-      this._amount = newAmount;
-      this.resetStatusRelatedFields(oldFine);
-      this._updatedAt = new Date();
-    }
-  }
-
-  public updateCurrency(newCurrency: Currency) {
-    if (!this.canCommonFieldsBeUpdated)
-      throw new CannotUpdateCommonFineFieldsException();
-
-    if (this._currency !== newCurrency) {
-      const oldFine = this.duplicate();
-      this._currency = newCurrency;
-      this.resetStatusRelatedFields(oldFine);
-      this._updatedAt = new Date();
-    }
   }
 
   public updateFineDocUrl(newFineDocUrl: URL) {
@@ -287,6 +260,20 @@ export class Fine extends BaseDomainEntity {
       this.updateStatus(newStatus);
       this._updatedAt = new Date();
     }
+  }
+
+  isEqual(newFine: Fine) {
+    return (
+      this.id.isEqual(newFine.id) &&
+      this.userId.isEqual(newFine.userId) &&
+      this.issuerId.isEqual(newFine.issuerId) &&
+      this.reason.isEqual(newFine.reason) &&
+      this._amount.isEqual(newFine.amount) &&
+      this.type === newFine.type &&
+      this.status.isEqual(newFine.status) &&
+      this.fineDocUrl?.href === newFine.fineDocUrl?.href &&
+      this.fineDocSignedUrl?.href === newFine.fineDocSignedUrl?.href
+    );
   }
 
   public toString() {
