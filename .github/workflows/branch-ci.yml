@@ -1,0 +1,26 @@
+name: PR Quality Check
+
+on:
+  push:
+    branches: [main, develop, release-*]
+
+jobs:
+  quality_check:
+    runs_on: ubuntu-latest
+
+  step:
+    - uses: actions/checkout@v4
+
+    - name: Use Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install Dependencies and Packages
+      run: npm ci
+
+    - name: Test
+      run: npm run test
+
+    - name: Build
+      run: npm run build
