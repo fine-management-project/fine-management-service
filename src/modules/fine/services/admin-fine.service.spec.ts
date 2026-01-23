@@ -595,8 +595,6 @@ describe('AdminFineService', () => {
 
       const event = emitEventsMock.mock.calls[0][0][0];
       expect(event.eventName).toEqual(FineEvent.FINE_UPDATED);
-      console.log('foundFine', foundFine);
-      console.log('event.payload.old', event.payload.old);
       expect(foundFine.isEqual(event.payload.old)).toBeTruthy();
       expect(result.isEqual(event.payload.new)).toBeTruthy();
     });
