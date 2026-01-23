@@ -6,7 +6,7 @@ on:
 
 jobs:
   quality_check:
-    runs_on: ubuntu-latest
+    runs-on: ubuntu-latest
 
   step:
     - uses: actions/checkout@v4
