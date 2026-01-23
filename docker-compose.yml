@@ -20,7 +20,7 @@ services:
   app: 
     build:
       context: ./
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
     container_name: fine-management-service-app
     restart: always
     environment:
