@@ -8,22 +8,22 @@ jobs:
   quality_check:
     runs-on: ubuntu-latest
 
-  steps:
-    - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
-    - name: Use Node
-      uses: actions/setup-node@v4
-      with:
-        node-version: '22'
+      - name: Use Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-    - name: Install Dependencies and Packages
-      run: npm ci
+      - name: Install Dependencies and Packages
+        run: npm ci
 
-    - name: Linting
-      run: npm run lint
+      - name: Linting
+        run: npm run lint
 
-    - name: Test with Coverage
-      run: npm run test:cov
+      - name: Test with Coverage
+        run: npm run test:cov
 
-    - name: Build
-      run: npm run build
+      - name: Build
+        run: npm run build

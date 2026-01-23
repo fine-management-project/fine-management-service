@@ -8,19 +8,19 @@ jobs:
   quality_check:
     runs-on: ubuntu-latest
 
-  steps:
-    - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
-    - name: Use Node
-      uses: actions/setup-node@v4
-      with:
-        node-version: '22'
+      - name: Use Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-    - name: Install Dependencies and Packages
-      run: npm ci
+      - name: Install Dependencies and Packages
+        run: npm ci
 
-    - name: Test
-      run: npm run test
+      - name: Test
+        run: npm run test
 
-    - name: Build
-      run: npm run build
+      - name: Build
+        run: npm run build
